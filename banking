@@ -1,0 +1,162 @@
+import java.io.*;
+import java.util.*;
+
+class Account implements Serializable {
+    int accountNumber;
+    String name;
+    double balance;
+
+    Account(int accountNumber, String name, double balance) {
+        this.accountNumber = accountNumber;
+        this.name = name;
+        this.balance = balance;
+    }
+
+    void deposit(double amount) {
+        balance = balance + amount;
+        System.out.println("Deposited: " + amount);
+    }
+
+    void withdraw(double amount) {
+        if (amount <= balance) {
+            balance = balance - amount;
+            System.out.println("Withdrawn: " + amount);
+        } else {
+            System.out.println("Not enough balance!");
+        }
+    }
+
+    void display() {
+        System.out.println("Acc No: " + accountNumber + " | Name: " + name + " | Balance: " + balance);
+    }
+}
+
+public class BankingSystem {
+    static ArrayList<Account> accounts = new ArrayList<>();
+    static String fileName = "accounts.dat";
+
+    // save data to file
+    static void saveToFile() {
+        try {
+            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(fileName));
+            out.writeObject(accounts);
+            out.close();
+        } catch (Exception e) {
+            System.out.println("Error saving accounts.");
+        }
+    }
+
+    // load data from file
+    static void loadFromFile() {
+        try {
+            ObjectInputStream in = new ObjectInputStream(new FileInputStream(fileName));
+            accounts = (ArrayList<Account>) in.readObject();
+            in.close();
+        } catch (Exception e) {
+            accounts = new ArrayList<>();
+        }
+    }
+
+    // search by account number
+    static void searchAccount(int accNo) {
+        boolean found = false;
+        for (Account a : accounts) {
+            if (a.accountNumber == accNo) {
+                a.display();
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            System.out.println("Account not found!");
+        }
+    }
+
+    // search by name
+    static void searchAccount(String name) {
+        boolean found = false;
+        for (Account a : accounts) {
+            if (a.name.equalsIgnoreCase(name)) {
+                a.display();
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println("Account not found!");
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        loadFromFile();
+        int choice = 0;
+
+        do {
+            System.out.println("\n--- Banking System Menu ---");
+            System.out.println("1. Add Account");
+            System.out.println("2. Deposit");
+            System.out.println("3. Withdraw");
+            System.out.println("4. View All Accounts");
+            System.out.println("5. Search Account by Number");
+            System.out.println("6. Search Account by Name");
+            System.out.println("7. Exit");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+
+            if (choice == 1) {
+                System.out.print("Enter Account Number: ");
+                int accNo = sc.nextInt();
+                sc.nextLine(); // clear buffer
+                System.out.print("Enter Name: ");
+                String name = sc.nextLine();
+                System.out.print("Enter Initial Balance: ");
+                double bal = sc.nextDouble();
+                accounts.add(new Account(accNo, name, bal));
+                saveToFile();
+                System.out.println("Account added successfully.");
+            } else if (choice == 2) {
+                System.out.print("Enter Account Number: ");
+                int accNo = sc.nextInt();
+                System.out.print("Enter Deposit Amount: ");
+                double amt = sc.nextDouble();
+                for (Account a : accounts) {
+                    if (a.accountNumber == accNo) {
+                        a.deposit(amt);
+                        saveToFile();
+                    }
+                }
+            } else if (choice == 3) {
+                System.out.print("Enter Account Number: ");
+                int accNo = sc.nextInt();
+                System.out.print("Enter Withdraw Amount: ");
+                double amt = sc.nextDouble();
+                for (Account a : accounts) {
+                    if (a.accountNumber == accNo) {
+                        a.withdraw(amt);
+                        saveToFile();
+                    }
+                }
+            } else if (choice == 4) {
+                for (Account a : accounts) {
+                    a.display();
+                }
+            } else if (choice == 5) {
+                System.out.print("Enter Account Number to Search: ");
+                int accNo = sc.nextInt();
+                searchAccount(accNo);
+            } else if (choice == 6) {
+                sc.nextLine(); // clear buffer
+                System.out.print("Enter Name to Search: ");
+                String name = sc.nextLine();
+                searchAccount(name);
+            } else if (choice == 7) {
+                System.out.println("Exiting program...");
+            } else {
+                System.out.println("Invalid choice!");
+            }
+
+        } while (choice != 7);
+
+        sc.close();
+    }
+}
